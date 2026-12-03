@@ -366,7 +366,7 @@
 
     let status;
     if (reg.cancelled) status = '<p class="muted">You removed this event from your list.</p>';
-    else if (reg.checkedInAt) status = `<div class="stamp got pop" style="width:96px;font-size:13px">${esc(ev.causeName)}</div>
+    else if (reg.checkedInAt) status = `<div class="pop">${K.sticker('cause', ev.cause, { on: true, size: 120, tilt: K.stickerTilt(ev.cause) })}</div>
         <p style="text-align:center"><b>You went. Stamp collected!</b></p><button class="textlink small" data-went="0">Undo</button>`;
     else if (ended) status = `<p style="text-align:center"><b>Did you make it?</b><br><span class="muted small">Tell us you went to collect your stamp and ${K.XP.attend} XP.</span></p>
         <button class="btn btn-lime" data-went="1">${icon('check')} Yes, I went</button>`;
@@ -509,6 +509,11 @@
 
     const attendedCauses = new Set(S.myRegs().filter((r) => r.checkedInAt).map((r) => (S.event(r.eventId) || {}).cause));
     const regCauses = new Set(S.myRegs().map((r) => (S.event(r.eventId) || {}).cause));
+    // Date of the first event attended for each cause, shown on its stamp.
+    const stampDate = {};
+    S.myRegs().filter((r) => r.checkedInAt).map((r) => S.event(r.eventId)).filter(Boolean)
+      .sort((a, b) => a.date.localeCompare(b.date)).forEach((e) => { if (!stampDate[e.cause]) stampDate[e.cause] = e.date; });
+    const shortDate = (ymd) => { const [, m, d] = ymd.split('-').map(Number); return `${d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m - 1]}`; };
     const pctNext = st.next ? Math.round(((st.xp - st.level.xp) / (st.next.xp - st.level.xp)) * 100) : 100;
 
     // Monthly quest: attend 2 events on different causes this month.
@@ -534,7 +539,7 @@
       <div class="tiles">
         <div class="tile lime"><span class="k">Showed up</span><span class="v">${st.attended}</span></div>
         <div class="tile"><span class="k">Upcoming</span><span class="v">${st.upcoming}</span></div>
-        <div class="tile"><span class="k">Causes</span><span class="v">${attendedCauses.size}<span class="small muted">/${K.CAUSES.length}</span></span></div>
+        <div class="tile"><span class="k">Causes</span><span class="v">${attendedCauses.size}<span class="small muted">/${K.PICKABLE_CAUSES.length}</span></span></div>
       </div>
 
       <section class="stack">
@@ -555,13 +560,17 @@
       <div>
       <section class="stack">
         <div class="section-head"><h2>Cause stamps</h2><span class="muted small">${attendedCauses.size} collected</span></div>
-        <div class="stamps">${K.CAUSES.map((c) => `<div class="stamp ${attendedCauses.has(c.id) ? 'got' : regCauses.has(c.id) ? 'reg' : ''}" title="${esc(c.name)}">${esc(c.name)}</div>`).join('')}</div>
-        <p class="muted small">Solid stamps are causes you showed up for. Dashed ones are booked.</p>
+        <div class="stamps">${K.CAUSES.filter((c) => c.id !== 'other' || attendedCauses.has('other')).map((c) => {
+          const on = attendedCauses.has(c.id), booked = !on && regCauses.has(c.id);
+          return `<div class="stamp-cell ${on ? 'on' : ''}" title="${esc(c.name)}">${K.sticker('cause', c.id, { on, booked, size: 76, tilt: K.stickerTilt(c.id) })}
+            <b>${esc(c.name)}</b><span>${on ? shortDate(stampDate[c.id]) : booked ? 'Booked' : '&nbsp;'}</span></div>`;
+        }).join('')}</div>
+        <p class="muted small">Colourful stamps are causes you showed up for. Dashed ones are booked.</p>
       </section>
 
       <section class="stack">
         <div class="section-head"><h2>Badges</h2><span class="muted small">${st.badges.filter((b) => b.on).length} of ${st.badges.length}</span></div>
-        <div class="badges">${st.badges.map((b) => `<div class="badge ${b.on ? 'on' : ''}"><span class="medal">${icon(b.on ? b.icon : 'lock')}</span><div><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></div></div>`).join('')}</div>
+        <div class="badges">${st.badges.map((b) => `<div class="badge ${b.on ? 'on' : ''}"><span class="medal">${K.sticker('badge', b.id, { on: b.on, size: 52, tilt: K.stickerTilt(b.id) })}</span><div><b>${esc(b.name)}</b><span>${esc(b.desc)}</span></div></div>`).join('')}</div>
       </section>
 
       <section class="card soft stack">
