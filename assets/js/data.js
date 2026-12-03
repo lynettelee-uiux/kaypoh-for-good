@@ -65,7 +65,9 @@ window.KFG = window.KFG || {};
 
   /* ---------- Default cover art per cause (SVG, brand palette) ---------- */
   const C = { t: '#FF5B3A', l: '#CFF26B', i: '#17150F', c: '#FBF7EF', s: '#EFE6D6' };
-  const S = `stroke="${C.i}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"`;
+  // Ink outline. Sw(n) gives a different line thickness (an SVG attribute can't be set twice).
+  const Sw = (w) => `stroke="${C.i}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const S = Sw(8);
   const ART = {
     environment: `<rect width="800" height="500" fill="${C.l}"/><circle cx="600" cy="170" r="92" fill="${C.t}" ${S}/>
       <path d="M-10 330 Q 100 280 200 330 T 400 330 T 600 330 T 810 330 V510 H-10Z" fill="${C.c}" ${S}/>
@@ -85,7 +87,7 @@ window.KFG = window.KFG || {};
       <circle cx="445" cy="130" r="50" fill="${C.l}"/><circle cx="535" cy="185" r="48" fill="${C.l}"/><circle cx="660" cy="410" r="40" fill="${C.t}"/>`,
     'migrant-workers': `<rect width="800" height="500" fill="${C.t}"/>
       <rect x="-10" y="360" width="820" height="150" fill="${C.l}" ${S}/>
-      <path d="M40 360 Q 220 120 400 360 Q 580 120 760 360" fill="none" ${S} stroke-width="14"/>
+      <path d="M40 360 Q 220 120 400 360 Q 580 120 760 360" fill="none" ${Sw(14)}/>
       <path d="M-10 250 H810" ${S}/>${[130, 220, 310, 490, 580, 670].map((x) => `<path d="M${x} 250 V${x < 400 ? 290 - Math.abs(x - 220) / 2 : 290 - Math.abs(x - 580) / 2}" ${S}/>`).join('')}`,
     'food-rescue': `<rect width="800" height="500" fill="${C.s}"/>
       <path d="M200 260 H600 a200 200 0 0 1 -400 0z" fill="${C.t}" ${S}/><rect x="170" y="240" width="460" height="30" rx="15" fill="${C.c}" ${S}/>
@@ -97,11 +99,11 @@ window.KFG = window.KFG || {};
       <circle cx="200" cy="215" r="16" fill="${C.i}"/><circle cx="270" cy="215" r="16" fill="${C.i}"/><circle cx="340" cy="215" r="16" fill="${C.i}"/>`,
     youth: `<rect width="800" height="500" fill="${C.s}"/>
       <path d="M80 440 H240 V360 H400 V280 H560 V200 H720 V510 H80Z" fill="${C.l}" ${S}/>
-      <path d="M200 260 L560 80" ${S} stroke-width="14"/><path d="M470 70 L565 78 L520 165" fill="none" ${S} stroke-width="14"/>`,
+      <path d="M200 260 L560 80" ${Sw(14)}/><path d="M470 70 L565 78 L520 165" fill="none" ${Sw(14)}/>`,
     arts: `<rect width="800" height="500" fill="${C.l}"/>
       <path d="M150 140 C 260 40 420 120 380 230 C 340 340 160 330 130 260 C 110 210 110 180 150 140Z" fill="${C.t}" ${S}/>
       <circle cx="580" cy="300" r="110" fill="${C.c}" ${S}/>
-      <path d="M60 420 C 160 360 240 470 340 410 S 520 360 620 430 S 760 400 790 380" fill="none" ${S} stroke-width="14"/>`,
+      <path d="M60 420 C 160 360 240 470 340 410 S 520 360 620 430 S 760 400 790 380" fill="none" ${Sw(14)}/>`,
     tech: `<rect width="800" height="500" fill="${C.s}"/>
       <rect x="220" y="80" width="360" height="250" rx="22" fill="${C.i}"/><rect x="246" y="106" width="308" height="198" rx="10" fill="${C.l}"/>
       <path d="M345 165 L305 205 L345 245 M455 165 L495 205 L455 245 M420 155 L380 255" fill="none" ${S}/>
@@ -112,7 +114,7 @@ window.KFG = window.KFG || {};
     education: `<rect width="800" height="500" fill="${C.t}"/>
       <path d="M400 150 C 330 110 230 110 160 140 V390 C 230 360 330 360 400 400Z" fill="${C.c}" ${S}/>
       <path d="M400 150 C 470 110 570 110 640 140 V390 C 570 360 470 360 400 400Z" fill="${C.c}" ${S}/>
-      <path d="M210 200 C 260 185 310 185 350 200 M210 260 C 260 245 310 245 350 260 M450 200 C 490 185 540 185 590 200 M450 260 C 490 245 540 245 590 260" fill="none" ${S} stroke-width="6"/>`,
+      <path d="M210 200 C 260 185 310 185 350 200 M210 260 C 260 245 310 245 350 260 M450 200 C 490 185 540 185 590 200 M450 260 C 490 245 540 245 590 260" fill="none" ${Sw(6)}/>`,
     health: `<rect width="800" height="500" fill="${C.c}"/>
       <path d="M340 90 h120 v110 h110 v120 h-110 v110 h-120 v-110 h-110 v-120 h110z" fill="${C.l}" ${S}/>
       <path d="M640 380 c-30 -40 -90 -20 -70 30 c10 25 70 60 70 60 c0 0 60 -35 70 -60 c20 -50 -40 -70 -70 -30z" fill="${C.t}" ${S}/>`,
@@ -121,7 +123,7 @@ window.KFG = window.KFG || {};
       <circle cx="550" cy="170" r="55" fill="${C.l}" ${S}/><path d="M470 510 V330 a80 80 0 0 1 160 0 V510" fill="${C.l}" ${S}/>
       <circle cx="400" cy="270" r="40" fill="${C.c}" ${S}/><path d="M345 510 V400 a55 55 0 0 1 110 0 V510" fill="${C.c}" ${S}/>`,
     other: `<rect width="800" height="500" fill="${C.l}"/>
-      <circle cx="290" cy="250" r="130" fill="#fff" ${S} stroke-width="12"/><circle cx="510" cy="250" r="130" fill="#fff" ${S} stroke-width="12"/>
+      <circle cx="290" cy="250" r="130" fill="#fff" ${Sw(12)}/><circle cx="510" cy="250" r="130" fill="#fff" ${Sw(12)}/>
       <circle cx="325" cy="270" r="55" fill="${C.i}"/><circle cx="545" cy="270" r="55" fill="${C.i}"/>`,
   };
   K.coverArt = (cause) =>
